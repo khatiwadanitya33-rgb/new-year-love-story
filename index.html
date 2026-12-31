@@ -7,16 +7,29 @@
 .bottom{display:flex;align-items:center;flex-direction:column;gap:12px;pointer-events:auto}button{border:1px solid #ffffff70;border-radius:99px;padding:13px 25px;background:linear-gradient(135deg,#ffd4e2,#e78ab1);color:#361329;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:0 8px 35px #e878a455}#hint{font:11px Arial;letter-spacing:.12em;color:#ffe2ecaa}#progress{height:3px;width:min(280px,65vw);background:#ffffff30;border-radius:9px;overflow:hidden}#bar{height:100%;width:0;background:#ffc3d8;transition:width .6s}
 #sound{position:fixed;right:18px;top:18px;pointer-events:auto;background:#ffffff20;color:white;border-color:#ffffff55;padding:9px 13px}
 @media(max-width:600px){#hud{padding:22px 14px}.top{margin-top:20px}}
-</style></head><body><div id="stage"></div><div id="hud"><div class="top"><div class="eyebrow">A little 3D love story • New Year 2027</div><h1 id="title">A night to remember</h1><p id="caption">Two hearts. One beautiful new beginning.</p></div><div class="bottom"><div id="progress"><div id="bar"></div></div><button id="next">Begin our story ✨</button><div id="hint">TURN UP YOUR SOUND • FULL SCREEN LOOKS BEST</div></div></div><button id="sound">♫ Sound on</button>
+</style></head><body><div id="stage"></div><div id="hud"><div class="top"><div class="eyebrow">A ROOM FULL OF MEMORIES • NEW YEAR 2027</div><h1 id="title">A night to remember</h1><p id="caption">Two hearts. One beautiful new beginning.</p></div><div class="bottom"><div id="progress"><div id="bar"></div></div><button id="next">Begin our story ✨</button><div id="hint">TURN UP YOUR SOUND • FULL SCREEN LOOKS BEST</div></div></div><button id="sound">♫ Sound on</button>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const host=document.querySelector('#stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x10091e);scene.fog=new THREE.FogExp2(0x10091e,.022);
-const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,120);camera.position.set(0,5.2,13);camera.lookAt(0,2,0);
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,120);camera.position.set(0,4.4,12.8);camera.lookAt(0,2.1,-1.1);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xc9d8ff,0x3b193a,2));const moon=new THREE.DirectionalLight(0xffd5e5,3.2);moon.position.set(-5,10,7);moon.castShadow=true;scene.add(moon);
-const floor=new THREE.Mesh(new THREE.CircleGeometry(35,80),new THREE.MeshStandardMaterial({color:0x21142e,roughness:.8}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
+// Warm, furnished romantic living room
+const floor=new THREE.Mesh(new THREE.BoxGeometry(22,.25,18),new THREE.MeshStandardMaterial({color:0x583b35,roughness:.72}));floor.position.set(0,-.16,-1);floor.receiveShadow=true;scene.add(floor);
+for(let z=-9;z<8;z+=.7){const seam=new THREE.Mesh(new THREE.BoxGeometry(21,.008,.012),new THREE.MeshStandardMaterial({color:0x2c1b20}));seam.position.set(0,-.025,z);scene.add(seam)}
+const backWall=new THREE.Mesh(new THREE.BoxGeometry(22,9,.3),new THREE.MeshStandardMaterial({color:0x4b3044,roughness:.9}));backWall.position.set(0,4.35,-6.9);scene.add(backWall);
+const leftWall=new THREE.Mesh(new THREE.BoxGeometry(.3,9,15),new THREE.MeshStandardMaterial({color:0x38283e}));leftWall.position.set(-10.9,4.35,.2);scene.add(leftWall);
+const rightWall=leftWall.clone();rightWall.position.x=10.9;scene.add(rightWall);
+const rug=new THREE.Mesh(new THREE.BoxGeometry(10,.08,7),new THREE.MeshStandardMaterial({color:0x8c4c68,roughness:1}));rug.position.set(0,.02,-.1);scene.add(rug);
+const trimMat=new THREE.MeshStandardMaterial({color:0xd5a77b,metalness:.25,roughness:.45});
+function wallFrame(x,y,w,h,variant){const g=new THREE.Group();g.position.set(x,y,-6.68);const border=new THREE.Mesh(new THREE.BoxGeometry(w+.18,h+.18,.14),trimMat);g.add(border);const inner=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:memoryTexture(variant)}));inner.position.z=.081;g.add(inner);scene.add(g)}
+function memoryTexture(v){const cv=document.createElement('canvas');cv.width=320;cv.height=220;const q=cv.getContext('2d');const grad=q.createLinearGradient(0,0,320,220);grad.addColorStop(0,['#f6b9b5','#b8c9e8','#f4c6a2'][v%3]);grad.addColorStop(1,['#613e66','#395c72','#80536b'][v%3]);q.fillStyle=grad;q.fillRect(0,0,320,220);q.fillStyle='#fff4df';q.beginPath();q.arc(160,76,35,0,Math.PI*2);q.fill();q.fillStyle='#34263f';q.beginPath();q.ellipse(160,205,105,95,0,Math.PI,Math.PI*2);q.fill();q.fillStyle='#fff';q.font='18px Georgia';q.textAlign='center';q.fillText(['OUR FIRST MEMORY','TOGETHER ALWAYS','A THOUSAND SMILES'][v%3],160,198);return new THREE.CanvasTexture(cv)}
+wallFrame(-5.4,4.6,2.2,1.55,0);wallFrame(-1.8,4.7,2.2,1.55,1);wallFrame(1.8,4.7,2.2,1.55,2);wallFrame(5.4,4.6,2.2,1.55,0);
+function lamp(x){const stem=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,2.2,12),trimMat);stem.position.set(x,1.1,-4.8);scene.add(stem);const shade=new THREE.Mesh(new THREE.ConeGeometry(.65,.7,24),new THREE.MeshStandardMaterial({color:0xf5c6a2,emissive:0x8d4a32,emissiveIntensity:.4}));shade.position.set(x,2.45,-4.8);scene.add(shade);const light=new THREE.PointLight(0xffb77f,42,9);light.position.set(x,2.5,-4.8);scene.add(light)}lamp(-8.3);lamp(8.3);
+const sofa=new THREE.Mesh(new THREE.BoxGeometry(5.5,1.25,1.3),new THREE.MeshStandardMaterial({color:0x653b54,roughness:.85}));sofa.position.set(0,.65,-5.65);scene.add(sofa);
+const sofaBack=new THREE.Mesh(new THREE.BoxGeometry(5.5,1.5,.45),new THREE.MeshStandardMaterial({color:0x75445f}));sofaBack.position.set(0,1.55,-6.1);scene.add(sofaBack);
 const platform=new THREE.Mesh(new THREE.CylinderGeometry(5.5,5.8,.24,80),new THREE.MeshStandardMaterial({color:0x38213c,metalness:.35,roughness:.45}));platform.position.y=.08;platform.receiveShadow=true;scene.add(platform);
-const ring=new THREE.Mesh(new THREE.TorusGeometry(5.35,.035,8,120),new THREE.MeshStandardMaterial({color:0xf7b8d1,emissive:0x9b315b,emissiveIntensity:1.5}));ring.rotation.x=Math.PI/2;ring.position.y=.22;scene.add(ring);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(4.8,.025,8,120),new THREE.MeshStandardMaterial({color:0xf7b8d1,emissive:0x9b315b,emissiveIntensity:.8}));ring.rotation.x=Math.PI/2;ring.position.y=.12;scene.add(ring);
 function mat(c,rough=.7,metal=0){return new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal})}
 function sphere(g,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;g.add(o);return o}
 function limb(g,a,b,r,m){const d=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r*.78,r,d.length(),14),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;g.add(o);return o}
@@ -27,17 +40,18 @@ const legs=new THREE.Group();joint.add(legs);for(const x of [-.22,.22]){limb(leg
 const arms=new THREE.Group();joint.add(arms);for(const x of [-.53,.53]){limb(arms,new THREE.Vector3(x,1.85,0),new THREE.Vector3(x*1.35,1.15,.02),.13,cloth);sphere(arms,x*1.35,1.12,.02,.14,.15,.14,skin)}
 return {root,joint,legs,arms,head:joint};}
 const boy=person(false),girl=person(true);scene.add(boy.root,girl.root);boy.root.position.set(-1.5,0,0);girl.root.position.set(1.5,0,0);
-const stars=new THREE.Group();scene.add(stars);for(let i=0;i<380;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.025+Math.random()*.025,6,6),new THREE.MeshBasicMaterial({color:Math.random()>.5?0xffd6e5:0xaecbff}));p.position.set((Math.random()-.5)*55,Math.random()*22+2,(Math.random()-.5)*45-10);stars.add(p)}
+const stars=new THREE.Group();scene.add(stars);for(let i=0;i<110;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.025+Math.random()*.025,6,6),new THREE.MeshBasicMaterial({color:Math.random()>.5?0xffd6e5:0xaecbff}));p.position.set((Math.random()-.5)*55,Math.random()*22+2,(Math.random()-.5)*45-10);stars.add(p)}
 const heart=new THREE.Shape();heart.moveTo(0,.3);heart.bezierCurveTo(-.5,.8,-1.1,.1,0,-.7);heart.bezierCurveTo(1.1,.1,.5,.8,0,.3);const heartGeo=new THREE.ShapeGeometry(heart);
 const floating=new THREE.Group();scene.add(floating);for(let i=0;i<14;i++){const h=new THREE.Mesh(heartGeo,new THREE.MeshBasicMaterial({color:i%2?0xff8eb8:0xffd5e4,side:THREE.DoubleSide}));h.position.set((Math.random()-.5)*10,1+Math.random()*5,-2-Math.random()*4);h.scale.setScalar(.12+Math.random()*.12);floating.add(h)}
 let sparks=[],clock=new THREE.Clock(),sceneIndex=-1,elapsed=0,auto=true,fireworkTimer=0;
 function burst(){const center=new THREE.Vector3((Math.random()-.5)*12,4+Math.random()*5,-5-Math.random()*5),color=new THREE.Color().setHSL(Math.random(),.75,.65);for(let i=0;i<95;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.045,6,6),new THREE.MeshBasicMaterial({color}));m.position.copy(center);const v=new THREE.Vector3(Math.random()-.5,Math.random()-.3,Math.random()-.5).normalize().multiplyScalar(2+Math.random()*4);scene.add(m);sparks.push({m,v,life:1.5+Math.random()*.8})}}
+const handLink=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1,10),new THREE.MeshStandardMaterial({color:0xe5b08d}));scene.add(handLink);
 const scripts=[
 ['A night to remember','Two hearts. One beautiful new beginning.'],
 ['A question from the heart','Under a sky full of stars, he gathers the courage to ask.'],
 ['Will you walk with me?','Not just tonight… but into every tomorrow.'],
 ['She says yes!','A smile says everything. Their next chapter begins.'],
-['Side by side','They walk toward a future filled with little adventures and big dreams.'],
+['Side by side','Hand in hand, they walk through a room filled with memories of their journey.'],
 ['A warm embrace','Somewhere between a thousand stars, they find home in each other.'],
 ['HAPPY NEW YEAR 2027','May the year ahead be full of love, laughter, and unforgettable memories.']
 ];
@@ -64,6 +78,9 @@ girl.arms.rotation.z=sceneIndex===3?-.45:sceneIndex===5?-.85:sceneIndex===6?-Mat
 boy.root.rotation.y=sceneIndex===5?.12:sceneIndex===6?Math.sin(t*2)*.18:0;girl.root.rotation.y=sceneIndex===5?-.12:sceneIndex===6?-Math.sin(t*2)*.18:0;
 boy.head.position.y=Math.sin(t*2)*.025;girl.head.position.y=Math.sin(t*2+1)*.025;
 floating.children.forEach((h,i)=>{h.position.y+=Math.sin(t+i)*.001;h.rotation.y=t*.3+i});
+const holding=sceneIndex===4||sceneIndex===5;
+handLink.visible=holding;
+if(holding){handLink.position.set((boy.root.position.x+girl.root.position.x)/2,1.35,.08);handLink.scale.y=Math.max(.15,Math.abs(girl.root.position.x-boy.root.position.x));handLink.rotation.z=Math.PI/2;}
 if(sceneIndex===6){fireworkTimer+=dt;if(fireworkTimer>.65){burst();fireworkTimer=0}}
 sparks=sparks.filter(s=>{s.life-=dt;s.v.y-=dt*1.7;s.m.position.addScaledVector(s.v,dt);s.m.material.opacity=Math.max(0,s.life);s.m.material.transparent=true;if(s.life<=0){scene.remove(s.m);s.m.geometry.dispose();s.m.material.dispose();return false}return true});
 camera.position.x=Math.sin(t*.12)*.45;camera.lookAt(0,2.1,0);renderer.render(scene,camera)}animate();
