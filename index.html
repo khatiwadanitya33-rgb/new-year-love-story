@@ -41,18 +41,29 @@ const scripts=[
 ['A warm embrace','Somewhere between a thousand stars, they find home in each other.'],
 ['HAPPY NEW YEAR 2027','May the year ahead be full of love, laughter, and unforgettable memories.']
 ];
-function pose(i){const t=clock.elapsedTime;boy.root.position.set(i===4?-.55:-1.5,0,0);girl.root.position.set(i===4?.55:1.5,0,0);boy.joint.rotation.set(0,0,0);girl.joint.rotation.set(0,0,0);boy.legs.rotation.x=0;girl.legs.rotation.x=0;boy.arms.rotation.z=0;girl.arms.rotation.z=0;
-if(i===1){boy.joint.rotation.z=-.05;boy.root.position.y=-.75;boy.arms.rotation.z=-.4}
-if(i===2){boy.root.position.y=-.75;girl.arms.rotation.z=.5}
-if(i===3){girl.arms.rotation.z=-.35;boy.arms.rotation.z=.35}
-if(i===4){boy.root.position.x=-.6;girl.root.position.x=.6;boy.legs.rotation.x=Math.sin(t*5)*.25;girl.legs.rotation.x=-Math.sin(t*5)*.25}
-if(i===5){boy.root.position.x=-.35;girl.root.position.x=.35;boy.arms.rotation.z=.6;girl.arms.rotation.z=-.6}
-}
+function pose(i){boy.root.position.set(-1.5,0,0);girl.root.position.set(1.5,0,0);boy.joint.rotation.set(0,0,0);girl.joint.rotation.set(0,0,0);boy.legs.rotation.x=0;girl.legs.rotation.x=0;boy.arms.rotation.z=0;girl.arms.rotation.z=0;boy.root.rotation.y=0;girl.root.rotation.y=0;}
 function go(i){sceneIndex=i;elapsed=0;const s=scripts[i];document.querySelector('#title').textContent=s[0];document.querySelector('#caption').textContent=s[1];document.querySelector('#bar').style.width=((i+1)/scripts.length*100)+'%';document.querySelector('#next').textContent=i===6?'Replay story ↻':i===0?'Start the story ✨':'Next scene →';pose(i);if(i===6){for(let n=0;n<8;n++)setTimeout(burst,n*260)}}
 document.querySelector('#next').onclick=()=>go(sceneIndex>=6?0:sceneIndex+1);go(0);
 const soundBtn=document.querySelector('#sound');let audioCtx=null,sound=false;function chime(){if(!sound)return;audioCtx??=new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=440+Math.random()*330;g.gain.setValueAtTime(.045,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.8);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.8)}
 soundBtn.onclick=()=>{sound=!sound;soundBtn.textContent=sound?'♫ Sound on':'♫ Sound off';if(sound)chime()};
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;const t=clock.elapsedTime;boy.head.position.y= Math.sin(t*2)*.025;girl.head.position.y=Math.sin(t*2+1)*.025;floating.children.forEach((h,i)=>{h.position.y+=Math.sin(t+i)*.001;h.rotation.y=t*.3+i});if(sceneIndex===4){boy.legs.rotation.x=Math.sin(t*5)*.25;girl.legs.rotation.x=-Math.sin(t*5)*.25}
+function smooth(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;const t=clock.elapsedTime;const walk=Math.sin(t*8),step=smooth(elapsed/3.2);
+const bx=sceneIndex===1||sceneIndex===2?-1.5+step*.85:sceneIndex===3?-.65:sceneIndex===4?-.62:sceneIndex===5?-.34:sceneIndex===6?-.8:-1.5;
+const gx=sceneIndex===3?.95:sceneIndex===4?.62:sceneIndex===5?.34:sceneIndex===6?.8:1.5;
+boy.root.position.x=bx;girl.root.position.x=gx;
+boy.root.position.z=sceneIndex===4?Math.min(1.25,elapsed*.32):sceneIndex===5?.2:0;
+girl.root.position.z=sceneIndex===4?Math.min(1.25,elapsed*.32):sceneIndex===5?.2:0;
+const walking=sceneIndex===1||sceneIndex===3||sceneIndex===4;
+boy.legs.rotation.x=walking?walk*.48:sceneIndex===6?Math.sin(t*5)*.35:0;
+girl.legs.rotation.x=walking?-walk*.48:sceneIndex===6?-Math.sin(t*5)*.35:0;
+boy.root.position.y=sceneIndex===1||sceneIndex===2?-.48:sceneIndex===4?Math.abs(walk)*.045:sceneIndex===6?Math.abs(Math.sin(t*5))*.12:0;
+girl.root.position.y=sceneIndex===4?Math.abs(walk)*.045:sceneIndex===6?Math.abs(Math.sin(t*5+1))*.12:0;
+boy.joint.rotation.z=sceneIndex===1||sceneIndex===2?-.18:0;
+boy.arms.rotation.z=sceneIndex===1||sceneIndex===2?-.38:sceneIndex===3?.45:sceneIndex===5?.85:sceneIndex===6?Math.sin(t*5)*.7:walking?walk*.35:Math.sin(t*1.8)*.06;
+girl.arms.rotation.z=sceneIndex===3?-.45:sceneIndex===5?-.85:sceneIndex===6?-Math.sin(t*5)*.7:walking?-walk*.35:Math.sin(t*1.8+1)*.06;
+boy.root.rotation.y=sceneIndex===5?.12:sceneIndex===6?Math.sin(t*2)*.18:0;girl.root.rotation.y=sceneIndex===5?-.12:sceneIndex===6?-Math.sin(t*2)*.18:0;
+boy.head.position.y=Math.sin(t*2)*.025;girl.head.position.y=Math.sin(t*2+1)*.025;
+floating.children.forEach((h,i)=>{h.position.y+=Math.sin(t+i)*.001;h.rotation.y=t*.3+i});
 if(sceneIndex===6){fireworkTimer+=dt;if(fireworkTimer>.65){burst();fireworkTimer=0}}
 sparks=sparks.filter(s=>{s.life-=dt;s.v.y-=dt*1.7;s.m.position.addScaledVector(s.v,dt);s.m.material.opacity=Math.max(0,s.life);s.m.material.transparent=true;if(s.life<=0){scene.remove(s.m);s.m.geometry.dispose();s.m.material.dispose();return false}return true});
 camera.position.x=Math.sin(t*.12)*.45;camera.lookAt(0,2.1,0);renderer.render(scene,camera)}animate();
